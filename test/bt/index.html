@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Bluetooth — Поиск устройств</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    button { padding: 12px 20px; font-size: 16px; cursor: pointer; }
+    #output { margin-top: 20px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+
+  <button id="scanBtn">Найти BLE-устройства рядом</button>
+  <div id="output">Нажмите кнопку для поиска...</div>
+
+  <script>
+    const scanBtn = document.getElementById('scanBtn');
+    const output = document.getElementById('output');
+
+    scanBtn.addEventListener('click', async () => {
+      if (!navigator.bluetooth) {
+        output.textContent = 'Web Bluetooth не поддерживается в этом браузере.';
+        return;
+      }
+
+      try {
+        output.textContent = 'Открытие окна поиска...';
+
+        // Показывает системный список всех доступных BLE-устройств
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true
+          // Если нужны конкретные сервисы для дальнейшего чтения данных, добавьте:
+          // optionalServices: ['battery_service']
+        });
+
+        output.textContent =
+          `Выбрано устройство:\n` +
+          `Имя: ${device.name || 'Без имени'}\n` +
+          `ID: ${device.id}`;
+
+      } catch (error) {
+        output.textContent = `Ошибка или отмена: ${error.message}`;
+      }
+    });
+  </script>
+
+</body>
+</html>
